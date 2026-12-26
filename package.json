@@ -1,0 +1,19 @@
+{
+  "name": "orchestration-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One chat that coordinates a yard of Claude Code CLI agents.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.0",
+    "lucide": "^1.96.0"
+  },
+  "packageManager": "pnpm@12.8.1"
+}

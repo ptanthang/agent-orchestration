@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orchestration Agent</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/inter/index.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <header class="brand-row">
+        <div class="brand">ORCHESTR<i data-lucide="boxes" class="brand-mark"></i>TION</div>
+        <div class="brand-actions">
+          <button class="icon-btn" id="btn-search" title="Search tasks (Ctrl+K)"><i data-lucide="search"></i></button>
+          <button class="icon-btn" id="btn-collapse" title="Hide sidebar"><i data-lucide="panel-left-close"></i></button>
+        </div>
+      </header>
+
+      <div class="search-row" id="search-row" hidden>
+        <i data-lucide="search"></i>
+        <input id="search" placeholder="Filter tasks..." autocomplete="off">
+      </div>
+
+      <div class="side-scroll">
+        <button class="coord-item" id="nav-coordinator">
+          <span class="tile amber"><i data-lucide="ship-wheel"></i></span>
+          <span class="label">Coordinator</span>
+          <span class="meta" id="coord-meta"></span>
+        </button>
+
+        <section class="waiting" id="waiting" hidden>
+          <button class="waiting-head" id="waiting-toggle">
+            <i data-lucide="inbox"></i>
+            <span>WAITING ON YOU</span>
+            <span class="badge" id="waiting-count">0</span>
+            <i data-lucide="chevron-down" class="chev"></i>
+          </button>
+          <div class="waiting-list" id="waiting-list"></div>
+        </section>
+
+        <nav id="project-list"></nav>
+      </div>
+
+      <div class="side-resizer" id="side-resizer" title="Drag to resize, double-click to reset"></div>
+      <footer class="side-foot">
+        <button class="icon-btn" id="btn-add-project" title="Add project"><i data-lucide="plus"></i></button>
+        <button class="icon-btn" id="btn-usage" title="Usage"><i data-lucide="chart-column"></i></button>
+        <span class="grow"></span>
+        <button class="icon-btn" id="btn-settings" title="Settings"><i data-lucide="settings"></i></button>
+        <button class="icon-btn" id="btn-keys" title="Keyboard shortcuts"><i data-lucide="keyboard"></i></button>
+      </footer>
+    </aside>
+
+    <main class="main">
+      <button class="icon-btn expand-btn" id="btn-expand" title="Show sidebar"><i data-lucide="panel-left-open"></i></button>
+
+      <header class="thread-head">
+        <div class="menu-wrap">
+          <button class="thread-title" id="thread-title-btn">
+            <span id="thread-icon"></span>
+            <span id="thread-title">Coordinator</span>
+            <i data-lucide="chevron-down" class="chev"></i>
+          </button>
+          <div class="menu" id="thread-menu" hidden></div>
+        </div>
+        <span class="status-text" id="thread-status"></span>
+      </header>
+
+      <div class="scroll" id="scroll">
+        <section id="messages" class="messages"></section>
+      </div>
+
+      <div class="composer-wrap">
+        <button class="jump" id="btn-jump" hidden><i data-lucide="arrow-down"></i>Jump to latest</button>
+        <form id="composer" class="composer">
+          <div class="attach-row" id="attach-row" hidden></div>
+          <div class="composer-top">
+            <span id="composer-icon" class="composer-icon"></span>
+            <textarea id="input" rows="1" placeholder="Ask the Coordinator..." autocomplete="off"></textarea>
+          </div>
+          <div class="composer-bar">
+            <button type="button" class="tool-btn" id="btn-attach" title="Attach files (or paste / drop them)"><i data-lucide="paperclip"></i></button>
+            <input type="file" id="file-input" multiple hidden>
+            <button type="button" class="tool-btn" id="btn-context" title="About a project"><i data-lucide="folder-git-2"></i><span class="tool-label" id="context-label"></span></button>
+            <button type="button" class="tool-btn" id="btn-model" title="Model and effort for this thread"><i data-lucide="brain"></i><span class="tool-label" id="model-label"></span></button>
+            <button type="button" class="tool-btn" id="btn-mic" title="Dictate"><i data-lucide="mic"></i></button>
+            <button type="button" class="tool-btn" id="btn-prs" title="Open pull requests"><i data-lucide="git-pull-request"></i><span class="tool-label" id="prs-count"></span></button>
+            <span class="grow"></span>
+            <span class="hint" id="composer-hint">Enter to send · Shift+Enter for a new line</span>
+            <button class="send stop" type="button" id="btn-stop" title="Stop (Esc)" hidden><i data-lucide="square"></i></button>
+            <button class="send" type="submit" title="Send"><i data-lucide="send"></i></button>
+          </div>
+          <div class="pop" id="pop" hidden></div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="dlg-project" class="dialog">
+    <form method="dialog" id="form-project">
+      <h2><i data-lucide="folder-plus"></i>Add project</h2>
+      <label>Folder path<input name="path" required placeholder="/Users/you/code/my-app"></label>
+      <label>Name<input name="name" placeholder="Defaults to the folder name"></label>
+      <label>Notes for every agent<textarea name="notes" rows="3" placeholder="Rules, conventions, commands..."></textarea></label>
+      <p class="form-error" hidden></p>
+      <menu><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Add</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-task" class="dialog">
+    <form method="dialog" id="form-task">
+      <h2><i data-lucide="list-plus"></i>New task</h2>
+      <input type="hidden" name="projectId">
+      <label>Title<input name="title" placeholder="Optional"></label>
+      <label>Prompt<textarea name="prompt" rows="6" required placeholder="What should the agent do?"></textarea></label>
+      <p class="form-error" hidden></p>
+      <menu><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Start</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-settings" class="dialog">
+    <form method="dialog" id="form-settings">
+      <h2><i data-lucide="settings"></i>Settings</h2>
+      <label>Model<input name="model" placeholder="Claude Code default (e.g. opus, sonnet)"></label>
+      <label>Task permission mode
+        <select name="taskPermissionMode">
+          <option value="default">default (unapproved tools are denied in headless mode)</option>
+          <option value="acceptEdits">acceptEdits (edit files, no unapproved shell)</option>
+          <option value="plan">plan (read only)</option>
+          <option value="bypassPermissions">bypassPermissions (anything, use with care)</option>
+        </select>
+      </label>
+      <label>Coordinator working folder<input name="coordinatorCwd"></label>
+      <label>Coordinator reacts to task updates
+        <select name="autoForward">
+          <option value="on">On: summarizes finished tasks and follows up by itself</option>
+          <option value="off">Off: only shows task replies</option>
+        </select>
+      </label>
+      <menu><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-usage" class="dialog">
+    <form method="dialog">
+      <h2><i data-lucide="chart-column"></i>Usage</h2>
+      <div id="usage-body"></div>
+      <menu><button class="btn primary" value="ok">Close</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-keys" class="dialog">
+    <form method="dialog">
+      <h2><i data-lucide="keyboard"></i>Keyboard shortcuts</h2>
+      <table class="keys">
+        <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd></td><td>Search tasks</td></tr>
+        <tr><td><kbd>/</kbd></td><td>Focus the composer</td></tr>
+        <tr><td><kbd>Ctrl</kbd> <kbd>.</kbd></td><td>Open the coordinator</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Send</td></tr>
+        <tr><td><kbd>Shift</kbd> <kbd>Enter</kbd></td><td>New line</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Stop the running turn</td></tr>
+      </table>
+      <menu><button class="btn primary" value="ok">Close</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-ui" class="dialog ui-dialog">
+    <form method="dialog">
+      <div class="ui-head"><span class="ui-icon" id="ui-icon"></span><h2 id="ui-title"></h2></div>
+      <p class="ui-msg" id="ui-msg"></p>
+      <input id="ui-input" autocomplete="off" hidden>
+      <p class="form-error" id="ui-error" hidden></p>
+      <menu><button class="btn ghost" value="cancel" id="ui-cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok" id="ui-ok">OK</button></menu>
+    </form>
+  </dialog>
+
+  <script src="/vendor/lucide.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

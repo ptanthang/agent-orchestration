@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@fontsource-variable/inter@6.0.0'
