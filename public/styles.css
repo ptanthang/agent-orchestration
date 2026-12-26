@@ -206,8 +206,6 @@ svg.lucide { width: 16px; height: 16px; flex: none; stroke-width: 1.75; }
 
 /* ---------- composer ---------- */
 .composer-wrap { position: relative; max-width: 1000px; width: 100%; margin: 0 auto; padding: 0 40px 22px; }
-.jump { position: absolute; right: 52px; top: -52px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--raise); color: var(--soft); font-size: 13px; box-shadow: 0 6px 20px #0008; }
-.jump:hover { color: var(--text); border-color: #34343a; }
 .composer { border: 1px solid var(--line); border-radius: 14px; background: #101012; padding: 12px 12px 10px 16px; transition: border-color .15s; }
 .composer:focus-within { border-color: #4a3a18; }
 .composer-top { display: flex; align-items: flex-start; gap: 12px; }

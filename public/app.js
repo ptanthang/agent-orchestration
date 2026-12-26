@@ -201,7 +201,7 @@ function connectEvents() {
     const i = app.thread.messages.findIndex((m) => m.id === message.id);
     if (i >= 0) app.thread.messages[i] = message;
     const node = document.getElementById(`m-${message.id}`);
-    if (node) { node.replaceWith(renderMessage(message)); icons(); }
+    if (node) { node.replaceWith(renderMessage(message)); icons(); scrollDown(); }
   });
 }
 
@@ -238,6 +238,7 @@ async function openThread(id) {
   renderSidebar();
   renderHead();
   renderMessages();
+  scrollDown(true);
   if (matchMedia('(max-width: 800px)').matches) $('#app').classList.add('collapsed');
   $('#input').focus();
 }
@@ -439,13 +440,9 @@ function renderMessages() {
   updateThinking();
 }
 
-// Re-render without losing the reader's place.
 function rerender() {
-  const s = $('#scroll');
-  const near = nearBottom();
-  const top = s.scrollTop;
   renderMessages();
-  if (near) scrollDown(true); else s.scrollTop = top;
+  scrollDown(true);
 }
 
 function appendMessage(m) {
@@ -453,11 +450,9 @@ function appendMessage(m) {
   if (m.type === 'reply' || m.role === 'user') return rerender();
   const box = $('#messages');
   $('.welcome', box)?.remove();
-  const near = nearBottom();
   box.insertBefore(renderMessage(m, app.thread.messages.length - 1), $('.thinking', box));
   icons();
-  if (near) scrollDown();
-  else $('#btn-jump').hidden = false;
+  scrollDown();
 }
 
 function welcome() {
@@ -608,7 +603,7 @@ function updateThinking() {
     cur = el('div', { class: 'msg thinking' }, icon('loader'), el('span', {}, 'Working'), el('span', { class: 'elapsed' }));
     box.append(cur);
     icons();
-    if (nearBottom(300)) scrollDown();
+    scrollDown();
   } else if (!on && cur) cur.remove();
   tick();
 }
@@ -620,12 +615,9 @@ function tick() {
   if (start) e.textContent = `${Math.round((Date.now() - start) / 1000)} s`;
 }
 
-const nearBottom = (px = 140) => { const s = $('#scroll'); return s.scrollHeight - s.scrollTop - s.clientHeight < px; };
-
 function scrollDown(instant) {
   const s = $('#scroll');
   s.scrollTo({ top: s.scrollHeight, behavior: instant ? 'instant' : 'smooth' });
-  $('#btn-jump').hidden = true;
 }
 
 // ---------- markdown (escape first, then format) ----------
@@ -1065,8 +1057,8 @@ function bindUi() {
   $('#thread-title-btn').onclick = (e) => { e.stopPropagation(); $('#thread-menu').hidden ? openMenu() : closeMenu(); };
   document.addEventListener('click', (e) => { if (!e.target.closest('.menu-wrap')) closeMenu(); });
 
-  $('#scroll').addEventListener('scroll', () => { if (nearBottom()) $('#btn-jump').hidden = true; });
-  $('#btn-jump').onclick = () => scrollDown();
+  // Late growth (images loading, code highlighting) keeps the chat pinned to the bottom.
+  new ResizeObserver(() => scrollDown(true)).observe($('#messages'));
 
   const input = $('#input');
   const autosize = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 260) + 'px'; };
